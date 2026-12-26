@@ -196,6 +196,38 @@ public class Player
     }
 
     /**
+     * 从玩家背包中取出一件物品并放回当前房间。
+     *
+     * @param itemName 要丢弃的物品名称
+     * @return 被丢弃并放回房间的物品；背包中不存在该物品时返回空 Optional
+     */
+    public Optional<Item> dropItem(String itemName)
+    {
+        Optional<Item> removed = removeItem(itemName);
+        if(removed.isPresent()) {
+            currentRoom.addItem(removed.get());
+        }
+        return removed;
+    }
+
+    /**
+     * 将玩家背包中的全部物品放回当前房间。
+     *
+     * @return 被丢弃的全部物品；背包原本为空时返回空列表
+     */
+    public List<Item> dropAllItems()
+    {
+        List<Item> droppedItems = new ArrayList<>(inventory);
+        inventory.clear();
+
+        for(Item item : droppedItems) {
+            currentRoom.addItem(item);
+        }
+
+        return droppedItems;
+    }
+
+    /**
      * 增加玩家的最大负重，用于魔法饼干等具有特殊效果的物品。
      *
      * @param amount 增加的重量，必须大于零

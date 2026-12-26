@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -74,7 +75,7 @@ public class Game
     /**
      * 注册当前版本支持的命令及其处理器。
      *
-     * <p>help、go、look 和 take 执行后继续游戏，因此处理器返回 false；
+     * <p>除 quit 外，各命令处理器均返回 false，表示继续游戏；
      * quit 的返回值由 quit 方法决定。</p>
      */
     private void registerCommandHandlers()
@@ -96,6 +97,11 @@ public class Game
 
         commandHandlers.put("take", command -> {
             takeItem(command);
+            return false;
+        });
+
+        commandHandlers.put("drop", command -> {
+            dropItem(command);
             return false;
         });
 
@@ -292,6 +298,50 @@ public class Game
         if(player.addItem(item)) {
             player.getCurrentRoom().removeItem(item);
             System.out.println("You take the " + item.getName() + ".");
+        }
+    }
+
+    /**
+     * 执行 drop 指令，将指定物品或全部物品放回当前房间。
+     *
+     * <p>第二个单词为 all 时丢弃全部物品，否则只丢弃名称匹配的一件物品。</p>
+     *
+     * @param command 当前待执行的丢弃命令
+     */
+    private void dropItem(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Drop what?");
+            return;
+        }
+
+        String itemName = command.getSecondWord();
+
+        if("all".equalsIgnoreCase(itemName)) {
+            List<Item> droppedItems = player.dropAllItems();
+
+            if(droppedItems.isEmpty()) {
+                System.out.println("You are not carrying anything.");
+                return;
+            }
+
+            StringBuilder names = new StringBuilder();
+            for(Item item : droppedItems) {
+                if(names.length() > 0) {
+                    names.append(", ");
+                }
+                names.append(item.getName());
+            }
+
+            System.out.println("You drop: " + names + ".");
+            return;
+        }
+
+        if(player.dropItem(itemName).isPresent()) {
+            System.out.println("You drop the " + itemName + ".");
+        }
+        else {
+            System.out.println("You are not carrying " + itemName + ".");
         }
     }
 
