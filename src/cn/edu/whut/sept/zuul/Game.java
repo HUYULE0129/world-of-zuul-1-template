@@ -105,6 +105,11 @@ public class Game
             return false;
         });
 
+        commandHandlers.put("items", command -> {
+            showItems();
+            return false;
+        });
+
         commandHandlers.put("quit", this::quit);
     }
 
@@ -343,6 +348,15 @@ public class Game
         else {
             System.out.println("You are not carrying " + itemName + ".");
         }
+    }
+
+    /**
+     * 执行 items 指令，显示当前房间物品和玩家背包信息。
+     */
+    private void showItems()
+    {
+        System.out.println(player.getCurrentRoom().getItemsDescription());
+        System.out.println(player.getInventoryDescription());
     }
 
     /**

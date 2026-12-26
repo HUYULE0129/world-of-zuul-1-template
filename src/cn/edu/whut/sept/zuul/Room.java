@@ -160,7 +160,7 @@ public class Room
         // 将所在位置描述、出口列表和物品列表组合成一段完整信息。
         return "You are " + description + ".\n"
                 + getExitString() + "\n"
-                + getItemString();
+                + getItemsDescription();
     }
 
     /**
@@ -171,7 +171,7 @@ public class Room
      *
      * @return 房间物品描述
      */
-    private String getItemString()
+    public String getItemsDescription()
     {
         if(items.isEmpty()) {
             return "Items: none";

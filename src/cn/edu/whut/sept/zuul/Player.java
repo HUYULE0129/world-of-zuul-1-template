@@ -134,6 +134,34 @@ public class Player
     }
 
     /**
+     * 生成玩家背包中物品及携带重量的描述。
+     *
+     * <p>背包为空时显示 none；有物品时依次显示每件物品的名称、描述和重量，
+     * 最后显示当前携带重量和最大负重。</p>
+     *
+     * @return 背包物品描述
+     */
+    public String getInventoryDescription()
+    {
+        StringBuilder result = new StringBuilder("Carried items:");
+
+        if(inventory.isEmpty()) {
+            result.append(" none");
+        }
+        else {
+            for(Item item : inventory) {
+                result.append("\n - ").append(item.getName())
+                        .append(": ").append(item.getDescription())
+                        .append(" (weight: ").append(item.getWeight()).append(")");
+            }
+        }
+
+        result.append("\nCarried weight: ").append(getCarriedWeight())
+                .append("/").append(maxCarryWeight);
+        return result.toString();
+    }
+
+    /**
      * 判断玩家是否可以再携带指定物品。
      *
      * @param item 待判断的物品

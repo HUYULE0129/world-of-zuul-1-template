@@ -10,10 +10,10 @@ public class CommandWords
 {
     /**
      * 保存当前版本支持的全部合法命令词。
-     * 包括 go、quit、help、look、take 和 drop。
+     * 包括 go、quit、help、look、take、drop 和 items。
      */
     private static final String[] validCommands = {
-            "go", "quit", "help", "look", "take", "drop"
+            "go", "quit", "help", "look", "take", "drop", "items"
     };
 
     /**
