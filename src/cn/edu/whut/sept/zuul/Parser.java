@@ -31,31 +31,33 @@ public class Parser
     }
 
     /**
-     * 从控制台读取一行用户输入，并将其解析为命令。
+     * 从控制台读取一行输入，并将其解析为命令。
      *
-     * <p>方法先输出提示符，然后读取用户输入的下一行。
-     * 输入会被拆分为单词，最多使用前两个单词：
-     * 第一个单词作为命令词，第二个单词作为可选的附加参数。
-     * 如果第一个单词不是合法命令，则返回未知命令。</p>
-     *
-     * @return 解析得到的命令；输入为空或命令词无法识别时为未知命令
+     * @return 解析得到的命令
      */
     public Command getCommand()
     {
-        String inputLine;
+        System.out.print("> ");
+        return parse(reader.nextLine());
+    }
+
+    /**
+     * 将一行文本解析为命令对象。
+     *
+     * <p>解析器只使用前两个单词。第一个单词必须属于合法命令，
+     * 否则返回未知命令。</p>
+     *
+     * @param inputLine 待解析的用户输入
+     * @return 解析得到的命令
+     */
+    public Command parse(String inputLine)
+    {
         String word1 = null;
         String word2 = null;
 
-        // 输出命令提示符，提示用户在控制台输入命令。
-        System.out.print("> ");
-
-        // 读取用户输入的完整一行内容。
-        inputLine = reader.nextLine();
-
-        // 使用 Scanner 按空白字符将输入内容拆分为单词。
+        // 按空白字符拆分输入，依次取出最多两个单词。
         Scanner tokenizer = new Scanner(inputLine);
 
-        // 依次取出最多两个单词，其余内容不参与当前命令解析。
         if(tokenizer.hasNext()) {
             word1 = tokenizer.next();
             if(tokenizer.hasNext()) {
@@ -63,14 +65,24 @@ public class Parser
             }
         }
 
-        // 只有第一个单词是合法命令时，才将它作为命令词保存。
+        // 只有第一个单词合法时，才将它作为命令词。
         if(commands.isCommand(word1)) {
             return new Command(word1, word2);
         }
         else {
-            // 未知命令的命令词为 null，第二个单词不参与命令识别。
+            // 未知命令的命令词为 null。
             return new Command(null, word2);
         }
+    }
+
+    /**
+     * 返回全部合法命令词组成的文本。
+     *
+     * @return 命令词列表
+     */
+    public String getCommandList()
+    {
+        return commands.getCommandList();
     }
 
     /**

@@ -40,6 +40,16 @@ public class CommandWords
     }
 
     /**
+     * 返回包含全部合法命令词的文本。
+     *
+     * @return 以两个空格分隔的命令词文本
+     */
+    public String getCommandList()
+    {
+        return String.join("  ", validCommands);
+    }
+
+    /**
      * 将所有合法命令词输出到控制台。
      *
      * <p>该方法用于 help 命令的帮助信息，命令之间以两个空格分隔。</p>
