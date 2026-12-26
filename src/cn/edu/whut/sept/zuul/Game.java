@@ -48,7 +48,7 @@ public class Game
     /**
      * 注册当前版本支持的命令及其处理器。
      *
-     * <p>help 和 go 执行后继续游戏，因此处理器返回 false；
+     * <p>help、go 和 look 执行后继续游戏，因此处理器返回 false；
      * quit 的返回值由 quit 方法决定。</p>
      */
     private void registerCommandHandlers()
@@ -60,6 +60,11 @@ public class Game
 
         commandHandlers.put("go", command -> {
             goRoom(command);
+            return false;
+        });
+
+        commandHandlers.put("look", command -> {
+            lookRoom();
             return false;
         });
 
@@ -95,6 +100,16 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        // 在部分房间中放入示例物品，供玩家查看。
+        theater.addItem(new Item(
+                "notebook", "a notebook for lecture notes", 1.0));
+        pub.addItem(new Item(
+                "sandwich", "a packed lunch", 1.5));
+        lab.addItem(new Item(
+                "usb-drive", "a small portable USB drive", 0.1));
+        office.addItem(new Item(
+                "folder", "a course project folder", 0.8));
 
         // 当前版本仍由 Game 保存玩家所在房间。
         currentRoom = outside;
@@ -201,6 +216,14 @@ public class Game
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 执行 look 指令，显示当前房间、出口和房间物品。
+     */
+    private void lookRoom()
+    {
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
