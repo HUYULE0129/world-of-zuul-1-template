@@ -45,6 +45,22 @@ final class TestSupport
     }
 
     /**
+     * 断言两个浮点数在允许误差内相等。
+     *
+     * @param expected 期望值
+     * @param actual 实际值
+     * @param message 失败时显示的说明
+     */
+    static void equal(double expected, double actual, String message)
+    {
+        if(Math.abs(expected - actual) > 1.0e-9) {
+            throw new AssertionError(message
+                    + "，期望值：" + expected + "，实际值：" + actual);
+        }
+        passedAssertions++;
+    }
+
+    /**
      * 返回已经通过的断言数量。
      *
      * @return 断言通过数量

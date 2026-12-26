@@ -21,6 +21,7 @@ public final class ZuulTestRunner
     {
         try {
             ParserTest.run();
+            RoomTest.run();
             System.out.println("All tests passed: "
                     + TestSupport.getPassedAssertions() + " assertions.");
         }
