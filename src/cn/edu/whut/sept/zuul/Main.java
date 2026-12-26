@@ -8,6 +8,14 @@ package cn.edu.whut.sept.zuul;
 public class Main {
 
     /**
+     * 创建程序入口类实例。
+     *
+     * <p>本类主要通过静态 main 方法启动游戏。</p>
+     */
+    public Main() {
+    }
+
+    /**
      * 启动 World of Zuul 游戏。
      *
      * @param args 命令行参数；当前程序不使用这些参数
