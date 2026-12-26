@@ -23,6 +23,7 @@ public final class ZuulTestRunner
             ParserTest.run();
             RoomTest.run();
             PlayerTest.run();
+            GameTest.run();
             System.out.println("All tests passed: "
                     + TestSupport.getPassedAssertions() + " assertions.");
         }
