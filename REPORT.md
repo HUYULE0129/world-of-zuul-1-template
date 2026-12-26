@@ -10,7 +10,7 @@ World of Zuul 是一个用 Java 写的文字冒险游戏。程序运行后，玩
 
 
 
-我在本地编译并运行了原始程序。输入 `help` 可以查看已有命令；输入 `go east` 或 `go west` 后会进入相邻房间，并显示新房间的出口；输入未知命令时，程序提示 `I don't know what you mean...`；输入 `quit` 后游戏结束。此时输入 `look` 还不能查看房间，因为原工程并没有实现这个命令。
+我在本地编译并运行了原始程序。输入 `help` 可以查看已有命令 输入 `go east` 或 `go west` 后会进入相邻房间，并显示新房间的出口 输入未知命令时，程序提示 `I don't know what you mean...` 输入 `quit` 后游戏结束。此时输入 `look` 还不能查看房间，因为原工程并没有实现这个命令。
 
 
 
@@ -50,7 +50,7 @@ World of Zuul 是一个用 Java 写的文字冒险游戏。程序运行后，玩
 
 
 
-移动时，`goRoom()` 会检查命令中是否有第二个单词。没有第二个单词就提示 `Go where?`；如果当前房间没有对应方向的出口，则提示 `There is no door!`；找到出口后才会修改 `currentRoom`。
+移动时，`goRoom()` 会检查命令中是否有第二个单词。没有第二个单词就提示 `Go where?` 如果当前房间没有对应方向的出口，则提示 `There is no door!` 找到出口后才会修改 `currentRoom`。
 
 
 
@@ -66,7 +66,7 @@ World of Zuul 是一个用 Java 写的文字冒险游戏。程序运行后，玩
 
 
 
-`Parser` 会用 `CommandWords.isCommand()` 判断第一个单词是不是合法命令。合法时返回 `new Command(word1, word2)`；不合法时返回的命令词为 `null`，随后会由 `Command.isUnknown()` 判断为未知命令。
+`Parser` 会用 `CommandWords.isCommand()` 判断第一个单词是不是合法命令。合法时返回 `new Command(word1, word2)` 不合法时返回的命令词为 `null`，随后会由 `Command.isUnknown()` 判断为未知命令。
 
 
 
@@ -138,123 +138,123 @@ go、quit、help
 
 classDiagram
 
- ;   class Main {
+     class Main {
 
- ;       +main(args)
+         +main(args)
 
- ;   }
+     }
 
 
 
- ;   class Game {
+     class Game {
 
- ;       -Parser parser
+         -Parser parser
 
- ;       -Room currentRoom
+         -Room currentRoom
 
- ;       +Game()
+         +Game()
 
- ;       +play()
+         +play()
 
- ;       -createRooms()
+         -createRooms()
 
- ;       -printWelcome()
+         -printWelcome()
 
- ;       -processCommand(command)
+         -processCommand(command)
 
- ;       -printHelp()
+         -printHelp()
 
- ;       -goRoom(command)
+         -goRoom(command)
 
- ;       -quit(command)
+         -quit(command)
 
- ;   }
+     }
 
 
 
- ;   class Parser {
+     class Parser {
 
- ;       -CommandWords commands
+         -CommandWords commands
 
- ;       -Scanner reader
+         -Scanner reader
 
- ;       +Parser()
+         +Parser()
 
- ;       +getCommand()
+         +getCommand()
 
- ;       +showCommands()
+         +showCommands()
 
- ;   }
+     }
 
 
 
- ;   class CommandWords {
+     class CommandWords {
 
- ;       -String [] validCommands
+         -String [] validCommands
 
- ;       +CommandWords()
+         +CommandWords()
 
- ;       +isCommand(aString)
+         +isCommand(aString)
 
- ;       +showAll()
+         +showAll()
 
- ;   }
+     }
 
 
 
- ;   class Command {
+     class Command {
 
- ;       -String commandWord
+         -String commandWord
 
- ;       -String secondWord
+         -String secondWord
 
- ;       +Command(firstWord, secondWord)
+         +Command(firstWord, secondWord)
 
- ;       +getCommandWord()
+         +getCommandWord()
 
- ;       +getSecondWord()
+         +getSecondWord()
 
- ;       +isUnknown()
+         +isUnknown()
 
- ;       +hasSecondWord()
+         +hasSecondWord()
 
- ;   }
+     }
 
 
 
- ;   class Room {
+     class Room {
 
- ;       -String description
+         -String description
 
- ;       -HashMap exits
+         -HashMap exits
 
- ;       +Room(description)
+         +Room(description)
 
- ;       +setExit(direction, neighbor)
+         +setExit(direction, neighbor)
 
- ;       +getShortDescription()
+         +getShortDescription()
 
- ;       +getLongDescription()
+         +getLongDescription()
 
- ;       +getExit(direction)
+         +getExit(direction)
 
- ;   }
+     }
 
 
 
- ;   Main ..> Game : 创建并启动
+     Main ..> Game : 创建并启动
 
- ;   Game  *-- Parser : 保存解析器
+     Game  *-- Parser : 保存解析器
 
- ;   Game  *-- Room : 保存当前房间
+     Game  *-- Room : 保存当前房间
 
- ;   Parser  *-- CommandWords : 保存命令词
+     Parser  *-- CommandWords : 保存命令词
 
- ;   Parser ..> Command : 创建命令对象
+     Parser ..> Command : 创建命令对象
 
- ;   Game ..> Command : 处理命令
+     Game ..> Command : 处理命令
 
- ;   Room o-- Room : 出口指向相邻房间
+     Room o-- Room : 出口指向相邻房间
 
 ```
 
@@ -304,11 +304,11 @@ classDiagram
 
 
 
-其次，扩充房间和玩家。房间需要能够保存任意数量的物品，每个物品有名称、描述和重量；新增 `Player` 类保存玩家所在房间、随身物品和负重上限。在此基础上实现 `look`、`take`、`drop`、`items` 等命令，并加入会增加负重的魔法饼干和 `eat cookie` 命令。
+其次，扩充房间和玩家。房间需要能够保存任意数量的物品，每个物品有名称、描述和重量 新增 `Player` 类保存玩家所在房间、随身物品和负重上限。在此基础上实现 `look`、`take`、`drop`、`items` 等命令，并加入会增加负重的魔法饼干和 `eat cookie` 命令。
 
 
 
-第三，增加 `back` 命令。可以在玩家每次合法移动前，把原房间保存到导航历史中；执行 `back` 时再从历史中取出上一个房间。这样可以连续回退到起点。
+第三，增加 `back` 命令。可以在玩家每次合法移动前，把原房间保存到导航历史中 执行 `back` 时再从历史中取出上一个房间。这样可以连续回退到起点。
 
 
 
