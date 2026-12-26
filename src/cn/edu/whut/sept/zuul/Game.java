@@ -19,14 +19,19 @@ import java.util.Map;
 public class Game
 {
     /**
+     * 玩家游戏开始时的最大负重。
+     */
+    private static final double INITIAL_MAX_CARRY_WEIGHT = 3.0;
+
+    /**
      * 用于读取用户输入并生成命令对象。
      */
     private Parser parser;
 
     /**
-     * 保存玩家当前所在的房间，移动成功后该字段会更新。
+     * 表示当前进行游戏的玩家，保存玩家所在房间和随身物品。
      */
-    private Room currentRoom;
+    private Player player;
 
     /**
      * 保存命令词与对应处理器之间的映射。
@@ -39,10 +44,31 @@ public class Game
     @SuppressWarnings("this-escape")
     public Game()
     {
-        createRooms();
+        Room startingRoom = createRooms();
+        player = new Player("Explorer", startingRoom, INITIAL_MAX_CARRY_WEIGHT);
         parser = new Parser();
         commandHandlers = new HashMap<>();
         registerCommandHandlers();
+    }
+
+    /**
+     * 返回玩家当前所在的房间。
+     *
+     * @return 当前房间
+     */
+    public Room getCurrentRoom()
+    {
+        return player.getCurrentRoom();
+    }
+
+    /**
+     * 返回当前玩家对象。
+     *
+     * @return 玩家对象
+     */
+    public Player getPlayer()
+    {
+        return player;
     }
 
     /**
@@ -75,8 +101,10 @@ public class Game
      * 创建所有房间对象并连接其出口，以构建游戏地图。
      *
      * <p>该方法同时把校门外设置为游戏的初始房间。</p>
+     *
+     * @return 玩家开始游戏时所在的房间
      */
-    private void createRooms()
+    private Room createRooms()
     {
         Room outside, theater, pub, lab, office;
 
@@ -111,8 +139,8 @@ public class Game
         office.addItem(new Item(
                 "folder", "a course project folder", 0.8));
 
-        // 当前版本仍由 Game 保存玩家所在房间。
-        currentRoom = outside;
+        // 返回校门外作为玩家初始房间。
+        return outside;
     }
 
     /**
@@ -144,7 +172,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -207,14 +235,14 @@ public class Game
         String direction = command.getSecondWord();
 
         // 尝试从当前房间找到指定方向的出口。
-        Room nextRoom = currentRoom.getExit(direction);
+        Room nextRoom = player.getCurrentRoom().getExit(direction);
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
         }
         else {
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
+            player.moveTo(nextRoom);
+            System.out.println(player.getCurrentRoom().getLongDescription());
         }
     }
 
@@ -223,7 +251,7 @@ public class Game
      */
     private void lookRoom()
     {
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
