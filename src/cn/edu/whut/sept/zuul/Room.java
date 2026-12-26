@@ -93,6 +93,45 @@ public class Room
     }
 
     /**
+     * 按照名称查找当前房间中的物品。
+     *
+     * <p>名称比较忽略大小写。如果房间中存在多件同名物品，
+     * 返回最先找到的一件。</p>
+     *
+     * @param itemName 要查找的物品名称
+     * @return 找到的物品；不存在时返回 null
+     */
+    public Item findItem(String itemName)
+    {
+        if(itemName == null) {
+            return null;
+        }
+
+        for(Item item : items) {
+            if(item.getName() != null && item.getName().equalsIgnoreCase(itemName)) {
+                return item;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 从当前房间移除指定的物品对象。
+     *
+     * @param item 要移除的物品
+     * @return 成功移除时返回 true，房间中不存在该物品时返回 false
+     */
+    public boolean removeItem(Item item)
+    {
+        if(item == null) {
+            return false;
+        }
+
+        return items.remove(item);
+    }
+
+    /**
      * 计算当前房间中全部物品的总重量。
      *
      * @return 房间物品重量之和；没有物品时返回 0
