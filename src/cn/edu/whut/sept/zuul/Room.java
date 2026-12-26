@@ -2,6 +2,8 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.Set;
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 表示游戏地图中的一个房间。
@@ -23,7 +25,12 @@ public class Room
     private HashMap<String, Room> exits;
 
     /**
-     * 创建具有指定描述的房间，并初始化一个空的出口集合。
+     * 保存当前房间内的全部物品。
+     */
+    private List<Item> items;
+
+    /**
+     * 创建具有指定描述的房间，并初始化空的出口集合和物品列表。
      *
      * @param description 房间的文字描述
      */
@@ -33,6 +40,9 @@ public class Room
 
         // 新创建的房间还没有设置任何出口，因此先创建一个空映射。
         exits = new HashMap<>();
+
+        // 新创建的房间中还没有物品，因此先创建一个空列表。
+        items = new ArrayList<>();
     }
 
     /**
@@ -61,17 +71,83 @@ public class Room
     }
 
     /**
+     * 向当前房间添加一件物品。
+     *
+     * @param item 要放入房间的物品
+     */
+    public void addItem(Item item)
+    {
+        items.add(item);
+    }
+
+    /**
+     * 返回当前房间中的全部物品。
+     *
+     * <p>返回的是物品列表副本，外部修改该列表不会直接影响房间内部集合。</p>
+     *
+     * @return 包含当前房间所有物品的列表
+     */
+    public List<Item> getItems()
+    {
+        return new ArrayList<>(items);
+    }
+
+    /**
+     * 计算当前房间中全部物品的总重量。
+     *
+     * @return 房间物品重量之和；没有物品时返回 0
+     */
+    public double getTotalItemWeight()
+    {
+        double totalWeight = 0;
+
+        for(Item item : items) {
+            totalWeight += item.getWeight();
+        }
+
+        return totalWeight;
+    }
+
+    /**
      * 返回房间的完整描述。
      *
-     * <p>完整描述包含玩家当前所在的房间信息，以及该房间的全部出口。
+     * <p>完整描述包含玩家当前所在的房间信息、该房间的全部出口和房间物品。
      * 该文本可以直接输出给玩家查看。</p>
      *
-     * @return 包含房间描述和出口信息的文本
+     * @return 包含房间描述、出口和物品信息的文本
      */
     public String getLongDescription()
     {
-        // 将所在位置描述与出口列表组合成一段完整信息。
-        return "You are " + description + ".\n" + getExitString();
+        // 将所在位置描述、出口列表和物品列表组合成一段完整信息。
+        return "You are " + description + ".\n"
+                + getExitString() + "\n"
+                + getItemString();
+    }
+
+    /**
+     * 生成当前房间物品信息的文本。
+     *
+     * <p>没有物品时显示 none；有物品时依次显示每件物品的名称、
+     * 描述和重量，最后给出所有物品的总重量。</p>
+     *
+     * @return 房间物品描述
+     */
+    private String getItemString()
+    {
+        if(items.isEmpty()) {
+            return "Items: none";
+        }
+
+        String result = "Items:";
+
+        for(Item item : items) {
+            result += "\n - " + item.getName()
+                    + ": " + item.getDescription()
+                    + " (weight: " + item.getWeight() + ")";
+        }
+
+        result += "\nTotal item weight: " + getTotalItemWeight();
+        return result;
     }
 
     /**
