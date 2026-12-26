@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 表示游戏地图中的一个房间。
@@ -182,11 +183,22 @@ public class Room
         for(Item item : items) {
             result += "\n - " + item.getName()
                     + ": " + item.getDescription()
-                    + " (weight: " + item.getWeight() + ")";
+                    + " (weight: " + formatWeight(item.getWeight()) + ")";
         }
 
-        result += "\nTotal item weight: " + getTotalItemWeight();
+        result += "\nTotal item weight: " + formatWeight(getTotalItemWeight());
         return result;
+    }
+
+    /**
+     * 将重量格式化为显示文本。
+     *
+     * @param weight 待格式化的重量
+     * @return 保留一位小数的重量文本
+     */
+    private String formatWeight(double weight)
+    {
+        return String.format(Locale.ROOT, "%.1f", weight);
     }
 
     /**

@@ -3,6 +3,7 @@ package cn.edu.whut.sept.zuul;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -152,13 +153,24 @@ public class Player
             for(Item item : inventory) {
                 result.append("\n - ").append(item.getName())
                         .append(": ").append(item.getDescription())
-                        .append(" (weight: ").append(item.getWeight()).append(")");
+                        .append(" (weight: ").append(formatWeight(item.getWeight())).append(")");
             }
         }
 
-        result.append("\nCarried weight: ").append(getCarriedWeight())
-                .append("/").append(maxCarryWeight);
+        result.append("\nCarried weight: ").append(formatWeight(getCarriedWeight()))
+                .append("/").append(formatWeight(maxCarryWeight));
         return result.toString();
+    }
+
+    /**
+     * 将重量格式化为显示文本。
+     *
+     * @param weight 待格式化的重量
+     * @return 保留一位小数的重量文本
+     */
+    private String formatWeight(double weight)
+    {
+        return String.format(Locale.ROOT, "%.1f", weight);
     }
 
     /**
@@ -253,6 +265,30 @@ public class Player
         }
 
         return droppedItems;
+    }
+
+    /**
+     * 吃掉背包中的一块魔法饼干。
+     *
+     * <p>饼干会从背包中移除，玩家最大负重按照饼干提供的数值增加。</p>
+     *
+     * @return 被吃掉的魔法饼干；背包中没有魔法饼干时返回空 Optional
+     */
+    public Optional<MagicCookie> eatMagicCookie()
+    {
+        Iterator<Item> iterator = inventory.iterator();
+
+        while(iterator.hasNext()) {
+            Item item = iterator.next();
+            if(item instanceof MagicCookie) {
+                MagicCookie cookie = (MagicCookie) item;
+                iterator.remove();
+                increaseMaxCarryWeight(cookie.getCapacityBonus());
+                return Optional.of(cookie);
+            }
+        }
+
+        return Optional.empty();
     }
 
     /**

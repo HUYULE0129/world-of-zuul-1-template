@@ -3,6 +3,7 @@ package cn.edu.whut.sept.zuul;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
@@ -110,6 +111,11 @@ public class Game
             return false;
         });
 
+        commandHandlers.put("eat", command -> {
+            eatCookie(command);
+            return false;
+        });
+
         commandHandlers.put("quit", this::quit);
     }
 
@@ -152,6 +158,8 @@ public class Game
                 "sandwich", "a packed lunch", 1.5));
         lab.addItem(new Item(
                 "usb-drive", "a small portable USB drive", 0.1));
+        lab.addItem(new MagicCookie(
+                "cookie", "a magic cookie that increases carry capacity", 0.2, 3.0));
         office.addItem(new Item(
                 "folder", "a course project folder", 0.8));
 
@@ -357,6 +365,33 @@ public class Game
     {
         System.out.println(player.getCurrentRoom().getItemsDescription());
         System.out.println(player.getInventoryDescription());
+    }
+
+    /**
+     * 执行 eat 指令，吃掉玩家背包中的魔法饼干并增加负重上限。
+     *
+     * @param command 当前待执行的进食命令
+     */
+    private void eatCookie(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Eat what?");
+            return;
+        }
+
+        if(!"cookie".equalsIgnoreCase(command.getSecondWord())) {
+            System.out.println("You can only eat a magic cookie.");
+            return;
+        }
+
+        Optional<MagicCookie> eaten = player.eatMagicCookie();
+        if(!eaten.isPresent()) {
+            System.out.println("You are not carrying a magic cookie.");
+            return;
+        }
+
+        System.out.println("You eat the magic cookie. Your maximum carry weight is now "
+                + player.getMaxCarryWeight() + ".");
     }
 
     /**
