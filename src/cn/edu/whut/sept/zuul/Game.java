@@ -219,7 +219,7 @@ public class Game
      * @param command 待处理的游戏指令，由解析器根据用户输入生成
      * @return 如果执行的是游戏结束指令则返回 true，否则返回 false
      */
-    private boolean processCommand(Command command)
+    boolean processCommand(Command command)
     {
         // 无法识别的命令只给出提示，不结束游戏。
         if(command.isUnknown()) {
