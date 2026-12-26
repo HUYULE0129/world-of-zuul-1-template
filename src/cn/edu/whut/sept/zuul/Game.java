@@ -1,5 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +43,12 @@ public class Game
     private final Map<String, CommandHandler> commandHandlers;
 
     /**
+     * 保存玩家实际经过的房间，用于执行 back 命令。
+     * 栈顶表示玩家进入当前房间之前所在的房间。
+     */
+    private final Deque<Room> roomHistory;
+
+    /**
      * 创建游戏，初始化房间地图、命令解析器和命令处理器。
      */
     @SuppressWarnings("this-escape")
@@ -50,6 +58,7 @@ public class Game
         player = new Player("Explorer", startingRoom, INITIAL_MAX_CARRY_WEIGHT);
         parser = new Parser();
         commandHandlers = new HashMap<>();
+        roomHistory = new ArrayDeque<>();
         registerCommandHandlers();
     }
 
@@ -113,6 +122,11 @@ public class Game
 
         commandHandlers.put("eat", command -> {
             eatCookie(command);
+            return false;
+        });
+
+        commandHandlers.put("back", command -> {
+            goBack(command);
             return false;
         });
 
@@ -265,9 +279,34 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            // 移动成功前记录原房间，使 back 可以沿实际访问路径返回。
+            roomHistory.push(player.getCurrentRoom());
             player.moveTo(nextRoom);
             System.out.println(player.getCurrentRoom().getLongDescription());
         }
+    }
+
+    /**
+     * 执行 back 指令，返回玩家上一个经过的房间。
+     *
+     * <p>连续执行会沿访问历史逐层回退；历史为空时只给出提示，不改变玩家位置。</p>
+     *
+     * @param command 当前待执行的返回命令
+     */
+    private void goBack(Command command)
+    {
+        if(command.hasSecondWord()) {
+            System.out.println("Back what?");
+            return;
+        }
+
+        if(roomHistory.isEmpty()) {
+            System.out.println("There is nowhere to go back to.");
+            return;
+        }
+
+        player.moveTo(roomHistory.pop());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
