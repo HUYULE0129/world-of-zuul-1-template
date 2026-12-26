@@ -74,7 +74,7 @@ public class Game
     /**
      * 注册当前版本支持的命令及其处理器。
      *
-     * <p>help、go 和 look 执行后继续游戏，因此处理器返回 false；
+     * <p>help、go、look 和 take 执行后继续游戏，因此处理器返回 false；
      * quit 的返回值由 quit 方法决定。</p>
      */
     private void registerCommandHandlers()
@@ -91,6 +91,11 @@ public class Game
 
         commandHandlers.put("look", command -> {
             lookRoom();
+            return false;
+        });
+
+        commandHandlers.put("take", command -> {
+            takeItem(command);
             return false;
         });
 
@@ -252,6 +257,42 @@ public class Game
     private void lookRoom()
     {
         System.out.println(player.getCurrentRoom().getLongDescription());
+    }
+
+    /**
+     * 执行 take 指令，尝试拾取当前房间中的指定物品。
+     *
+     * <p>先检查当前房间是否存在该物品，再检查玩家是否可以继续携带。
+     * 检查通过后，物品会从房间移除并加入玩家背包。</p>
+     *
+     * @param command 当前待执行的拾取命令
+     */
+    private void takeItem(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Take what?");
+            return;
+        }
+
+        String itemName = command.getSecondWord();
+        Item item = player.getCurrentRoom().findItem(itemName);
+
+        if(item == null) {
+            System.out.println("There is no " + itemName + " here.");
+            return;
+        }
+
+        if(!player.canCarry(item)) {
+            System.out.println("You cannot carry the " + item.getName()
+                    + ": it would exceed your weight limit.");
+            return;
+        }
+
+        // 负重检查通过后才移动物品，避免失败时把物品放入背包。
+        if(player.addItem(item)) {
+            player.getCurrentRoom().removeItem(item);
+            System.out.println("You take the " + item.getName() + ".");
+        }
     }
 
     /**
