@@ -61,3 +61,79 @@
 1. 以UML图表示的样例工程软件结构；
 2. 在所有源代码文件中完成源代码标注和扩充，并通过git提交到代码库；；
 3. 每位同学在项目根目录下创建一个名称为REPORT.md的文件（与README.md文件同级），以markdown语法格式编写本实训任务的报告，主要包含样例工程的代码结构分析（可以用UML类图及文字进行说明），以及自己改进的功能实现说明；
+
+---
+
+## 个人实现说明
+
+本次实训在原模板基础上完成了以下内容：
+
+- 使用 `CommandHandler` 和处理器映射替代 `processCommand()` 中的条件分支；
+- 将玩家位置从 `Game` 移到独立的 `Player` 对象；
+- 为房间增加任意数量的物品；
+- 实现 `look`、`take`、`drop`、`drop all`、`items`、`eat cookie` 和 `back`；
+- 实现玩家负重、背包、魔法饼干和可连续回退的导航历史；
+- 为全部源码补充 Javadoc；
+- 编写 4 组自动化测试，共 113 项断言。
+
+详细设计、最终 UML、实现说明和测试结果见根目录的
+[REPORT.md](REPORT.md)。
+
+### 支持的命令
+
+```text
+help               显示帮助信息
+go <direction>     按照出口方向移动
+look               查看当前房间、出口、物品和总重量
+take <item>        拾取当前房间物品，超过负重时拒绝
+drop <item>        将背包中的指定物品放回当前房间
+drop all           将背包中的全部物品放回当前房间
+items              查看房间物品、背包物品和重量
+eat cookie         吃掉背包中的魔法饼干并增加负重
+back               返回实际经过的上一个房间
+quit               退出游戏
+```
+
+### 编译与运行
+
+```powershell
+$out = Join-Path $env:TEMP "zuul-run"
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+javac -encoding UTF-8 -d $out (Get-ChildItem src\cn\edu\whut\sept\zuul\*.java).FullName
+java -cp $out cn.edu.whut.sept.zuul.Main
+```
+
+可用的一段演示流程：
+
+```text
+go south
+look
+take cookie
+eat cookie
+take usb-drive
+items
+drop usb-drive
+back
+quit
+```
+
+### 运行单元测试
+
+```powershell
+$out = Join-Path $env:TEMP "zuul-test"
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+$sources = @()
+$sources += (Get-ChildItem src\cn\edu\whut\sept\zuul\*.java).FullName
+$sources += (Get-ChildItem test\cn\edu\whut\sept\zuul\*.java).FullName
+
+javac -encoding UTF-8 -Xlint:all -d $out $sources
+java -cp $out cn.edu.whut.sept.zuul.ZuulTestRunner
+```
+
+预期输出：
+
+```text
+All tests passed: 113 assertions.
+```
